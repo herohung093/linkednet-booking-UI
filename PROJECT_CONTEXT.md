@@ -6,12 +6,12 @@
 
 **Project Name:** nail-salon-booking-app  
 **Version:** 0.1.0  
-**Type:** Next.js 14.2.35 with React 18 (TypeScript)
+**Type:** Next.js 15.5.31 with React 18 (TypeScript)
 
 ## Tech Stack
 
 ### Core Framework & Language
-- **Next.js 14.2.35** - React framework with built-in routing, API routes, and optimization
+- **Next.js 15.5.31** - React framework with built-in routing, API routes, and optimization
 - **React 18** - UI library
 - **TypeScript** - Type-safe development
 - **Node.js** - Runtime environment
@@ -32,11 +32,10 @@
 - **SWR 2.2.5** - React hooks for data fetching with caching
 
 ### Date & Time
-- **Moment.js 2.30.1** - Date/time manipulation
+- **Moment.js 2.31.0** - Date/time manipulation
 - **React DatePicker 6.9.0** - Date selection component
 
 ### UI Components & Interactions
-- **Swiper 11.1.1** - Touch slider/carousel functionality
 - **React Swipeable 7.0.1** - Gesture detection
 - **React Select 5.8.0** - Searchable dropdown component
 - **Lucide React 0.358.0** - Icon library
@@ -48,7 +47,7 @@
 
 ### Deployment
 - **Firebase Hosting** - App hosting and database
-- **Firebase Tools 15.0.0** - Firebase CLI
+- **Firebase Tools 16.0.1** - Firebase CLI (needs Node.js 22 or later)
 - **Google Analytics 4** - Analytics tracking
 
 ## Project Structure
@@ -330,7 +329,7 @@ npx firebase-tools deploy --project big-umbrella-booking
 ## Important Notes
 
 - The project uses **Pages Router** (not App Router)
-- Global CSS imports in `_app.tsx` for Swiper and custom styles
+- Global CSS imports in `_app.tsx` for custom styles
 - Images configured for Unsplash CDN only
 - React Strict Mode enabled for development
 - All API communication goes through configured axios instance
