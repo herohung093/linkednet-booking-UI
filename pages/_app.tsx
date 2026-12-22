@@ -9,10 +9,6 @@ import Layout from "@/layout/layout";
 import store, { restoreBooking } from "@/redux toolkit/store";
 import { loadBooking, saveBooking } from "@/ulti/bookingStorage";
 import "@/styles/globals.css";
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
-import "swiper/css/scrollbar";
 
 // Gives MUI components the same font and main colour as the Tailwind ones.
 const theme = createTheme({
