@@ -6,6 +6,14 @@ import { ChevronLeft } from "lucide-react";
 import { AppBar, Toolbar, Box, LinearProgress, Typography } from "@mui/material";
 import { styled } from "@mui/system";
 
+const BlackLinearProgress = styled(LinearProgress)({
+  backgroundColor: "#f3f4f6",
+  height: "4px",
+  "& .MuiLinearProgress-bar": {
+    backgroundColor: "black",
+  },
+});
+
 const NavBar: React.FC = () => {
   const router = useRouter();
   const slug = router.route;
@@ -65,14 +73,6 @@ const NavBar: React.FC = () => {
     }
   };
 
-  const BlackLinearProgress = styled(LinearProgress)({
-    backgroundColor: "#f3f4f6",
-    height: "4px",
-    "& .MuiLinearProgress-bar": {
-      backgroundColor: "black",
-    },
-  });
-
   return (
     <>
       <AppBar 
@@ -102,7 +102,7 @@ const NavBar: React.FC = () => {
                 <button
                   type="button"
                   onClick={goBack}
-                  className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+                  className="p-3 rounded-full hover:bg-gray-100 transition-colors"
                   aria-label="Go back"
                 >
                   <ChevronLeft className="w-5 h-5 text-gray-600" />
@@ -117,7 +117,8 @@ const NavBar: React.FC = () => {
                   {storeInfo?.storeName || "Booking"}
                 </Typography>
                 <Typography 
-                  variant="subtitle1" 
+                  variant="subtitle1"
+                  component="p"
                   color="text.primary"
                   fontWeight="medium"
                 >
@@ -135,7 +136,8 @@ const NavBar: React.FC = () => {
 
         {/* Progress bar */}
         <BlackLinearProgress 
-          variant="determinate" 
+          variant="determinate"
+          aria-label="Booking progress"
           value={getProgressValue(slug)} 
         />
       </AppBar>

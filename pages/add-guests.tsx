@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/router";
 import { Users, User, MoreVertical, Plus, Trash2, Settings } from "lucide-react";
@@ -19,6 +20,15 @@ const AddGuestPage = () => {
     (state: RootState) => state.cart.currentGuestName
   );
   const maxGuests = storeConfig?.storeInfo?.maxGuestsForGroupBooking || 0;
+
+  const urlStoreUuid = router.query.storeUuid;
+
+  // Nothing to show without a booking, so start again from the home page
+  useEffect(() => {
+    if (guests.length === 0 && urlStoreUuid) {
+      router.replace("/?storeUuid=" + urlStoreUuid);
+    }
+  }, [guests.length, router, urlStoreUuid]);
 
   const handleAddGuest = () => {
     const newGuest = {
@@ -85,7 +95,7 @@ const AddGuestPage = () => {
                   )}
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900">{guest.name}</h3>
+                  <h2 className="font-medium text-gray-900">{guest.name}</h2>
                   <p className="text-sm text-gray-500">
                     {guest.guestServices?.length || 0} service
                     {(guest.guestServices?.length || 0) !== 1 ? 's' : ''}
@@ -97,8 +107,8 @@ const AddGuestPage = () => {
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <button 
-                    className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-                    aria-label="More options"
+                    className="p-3 rounded-lg hover:bg-gray-100 transition-colors"
+                    aria-label={`More options for ${guest.name}`}
                   >
                     <MoreVertical className="w-5 h-5 text-gray-500" />
                   </button>
@@ -110,8 +120,8 @@ const AddGuestPage = () => {
                     sideOffset={5}
                   >
                     <DropdownMenu.Item
-                      className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 
-                        hover:bg-gray-100 rounded-md cursor-pointer outline-none"
+                      className="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 
+                        hover:bg-gray-100 focus:bg-gray-100 rounded-md cursor-pointer outline-none"
                       onSelect={() => handleEditGuest(guest.name)}
                     >
                       <Settings className="w-4 h-4" />
@@ -120,8 +130,8 @@ const AddGuestPage = () => {
 
                     {guest.name !== "Me" && (
                       <DropdownMenu.Item
-                        className="flex items-center gap-2 px-3 py-2 text-sm text-red-600 
-                          hover:bg-red-50 rounded-md cursor-pointer outline-none"
+                        className="flex items-center gap-2 px-3 py-3 text-sm text-red-600 
+                          hover:bg-red-50 focus:bg-red-50 rounded-md cursor-pointer outline-none"
                         onSelect={() => handleRemoveGuest(guest.name)}
                       >
                         <Trash2 className="w-4 h-4" />

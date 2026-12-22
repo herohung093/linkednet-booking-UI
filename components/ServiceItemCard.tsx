@@ -92,7 +92,7 @@ const ServiceItemCard = ({ service }: ServiceItemCardProps) => {
             onClick={handleClickAdd}
             className="flex items-center justify-center bg-black text-white rounded-full hover:bg-gray-800 transition-colors
               md:px-4 md:py-2 md:gap-2
-              px-3 py-1.5"
+              min-w-11 min-h-11"
             aria-label={`Add ${serviceName} to cart`}
           >
             <Plus className="w-4 h-4 md:mr-1" />
@@ -103,7 +103,7 @@ const ServiceItemCard = ({ service }: ServiceItemCardProps) => {
             onClick={handleClickRemove}
             className="flex items-center justify-center bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-colors
               md:px-4 md:py-2 md:gap-2
-              px-3 py-1.5"
+              min-w-11 min-h-11"
             aria-label={`Remove ${serviceName} from cart`}
           >
             <Trash2 className="w-4 h-4 md:mr-1" />
@@ -119,9 +119,9 @@ const ServiceItemCard = ({ service }: ServiceItemCardProps) => {
           {shouldTruncate && (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="flex items-center gap-1 text-gray-500 hover:text-gray-700 mt-1 transition-colors"
+              className="flex items-center gap-1 min-h-11 text-gray-600 hover:text-gray-900 transition-colors"
               aria-expanded={isExpanded}
-              aria-label={isExpanded ? 'Show less description' : 'Show more description'}
+              aria-label={`${isExpanded ? 'Show less' : 'Show more'} about ${serviceName}`}
             >
               <span className="text-sm">
                 {isExpanded ? 'Show less' : 'Show more'}

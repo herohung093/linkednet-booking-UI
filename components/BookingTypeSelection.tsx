@@ -9,13 +9,7 @@ import { getGuests } from "@/redux toolkit/cartSlice";
 import { useSelector } from "react-redux";
 import { User, Users } from "lucide-react";
 
-interface BookingTypeSelectionProps {
-  onClose: () => void;
-}
-
-const BookingTypeSelection: React.FC<BookingTypeSelectionProps> = ({
-  onClose,
-}) => {
+const BookingTypeSelection: React.FC = () => {
   const dispatch = useDispatch();
   const guests = useSelector(getGuests);
 
@@ -32,13 +26,12 @@ const BookingTypeSelection: React.FC<BookingTypeSelectionProps> = ({
     );
     dispatch(setIsGroupBooking(type === "selfAndOthers"));
     dispatch(setCurrentGuestName(guestName));
-    onClose();
   };
 
   return (
     <div className="w-full max-w-md">
       <div className="px-4 py-6">
-        <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">
+        <h2 id="booking-type-title" className="text-2xl font-bold text-gray-900 text-center mb-8">
           Who is this booking for?
         </h2>
         
@@ -52,7 +45,7 @@ const BookingTypeSelection: React.FC<BookingTypeSelectionProps> = ({
               <User className="w-5 h-5 text-white" />
             </div>
             <div className="ml-4 text-left">
-              <h3 className="text-lg font-semibold text-gray-900">For Myself</h3>
+              <p className="text-lg font-semibold text-gray-900">For Myself</p>
               <p className="text-sm text-gray-500">Book a single appointment</p>
             </div>
           </button>
@@ -66,7 +59,7 @@ const BookingTypeSelection: React.FC<BookingTypeSelectionProps> = ({
               <Users className="w-5 h-5 text-white" />
             </div>
             <div className="ml-4 text-left">
-              <h3 className="text-lg font-semibold text-gray-900">Group Booking</h3>
+              <p className="text-lg font-semibold text-gray-900">Group Booking</p>
               <p className="text-sm text-gray-500">Book for multiple people</p>
             </div>
           </button>

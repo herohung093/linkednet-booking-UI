@@ -34,14 +34,14 @@ const CartDialog = () => {
 
       <Dialog.Portal>
         <Dialog.Overlay 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[1200]
             data-[state=open]:animate-fadeIn"
         />
         
         <Dialog.Content
           className="fixed top-[50%] left-[50%] max-h-[85vh] w-[90vw] max-w-[450px]
             translate-x-[-50%] translate-y-[-50%] rounded-xl bg-white p-6
-            shadow-xl focus:outline-none z-50 data-[state=open]:animate-contentShow"
+            shadow-xl focus:outline-none z-[1200] data-[state=open]:animate-contentShow"
         >
           <div className="flex items-center justify-between mb-6">
             <Dialog.Title className="text-xl font-semibold">
@@ -49,7 +49,7 @@ const CartDialog = () => {
             </Dialog.Title>
             <Dialog.Close asChild>
               <button
-                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+                className="p-3.5 rounded-full hover:bg-gray-100 transition-colors"
                 aria-label="Close"
               >
                 <Cross2Icon className="w-4 h-4" />

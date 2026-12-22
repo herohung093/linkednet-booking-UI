@@ -41,7 +41,7 @@ const Cart: React.FC<CartProps> = ({ onContinue, disableContinueButton }) => {
                 <User className="w-4 h-4 text-white" />
               </div>
               <div>
-                <Typography variant="subtitle1" fontWeight="medium">
+                <Typography variant="subtitle1" component="p" fontWeight="medium">
                   {guest.name}
                 </Typography>
                 <Typography variant="caption" color="text.secondary" className="flex items-center gap-1">
@@ -89,10 +89,10 @@ const Cart: React.FC<CartProps> = ({ onContinue, disableContinueButton }) => {
       <Box className="mt-6 pt-4 border-t border-gray-100 px-4">
         {/* Total */}
         <Box className="flex justify-between items-center mb-6">
-          <Typography variant="h6" fontWeight="bold">
+          <Typography variant="h6" component="p" fontWeight="bold">
             Total
           </Typography>
-          <Typography variant="h6" fontWeight="bold">
+          <Typography variant="h6" component="p" fontWeight="bold">
             ${totalPrice.toFixed(2)}
           </Typography>
         </Box>
@@ -128,7 +128,7 @@ const Cart: React.FC<CartProps> = ({ onContinue, disableContinueButton }) => {
               className={`
                 w-full px-6 py-3 rounded-xl font-medium transition-all
                 ${disableContinueButton
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
                   : 'bg-black text-white hover:bg-gray-900'
                 }
               `}

@@ -28,6 +28,8 @@ const AlertSuccessful: React.FC<{
   const [showCopyToast, setShowCopyToast] = useState<boolean>(false);
   const storeUuid = useSelector((state: RootState) => state.storeInfo.storeUuid);
 
+  const isApproved = status === "APPROVED";
+
   const handleCopyClick = () => {
     navigator.clipboard.writeText(id.toString());
     setShowCopyToast(true);
@@ -42,15 +44,15 @@ const AlertSuccessful: React.FC<{
     <AlertDialog.Root open={ok}>
       <AlertDialog.Portal>
         <AlertDialog.Overlay 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[1200]
             data-[state=open]:animate-fadeIn"
         />
         
         <AlertDialog.Content
           className="fixed top-[50%] left-[50%] max-h-[85vh] w-[90vw] max-w-[500px]
             translate-x-[-50%] translate-y-[-50%] rounded-xl bg-white
-            shadow-xl focus:outline-none z-50 data-[state=open]:animate-contentShow
-            overflow-hidden"
+            shadow-xl focus:outline-none z-[1200] data-[state=open]:animate-contentShow
+            overflow-y-auto"
         >
           {/* Success Icon and Header */}
           <div className="text-center p-6 pb-0">
@@ -58,12 +60,14 @@ const AlertSuccessful: React.FC<{
               flex items-center justify-center">
               <CheckCircle2 className="w-8 h-8 text-green-600" />
             </div>
-            <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-              Booking Confirmed
-            </h2>
-            <p className="text-gray-600">
-              Thank you for your booking. We look forward to seeing you!
-            </p>
+            <AlertDialog.Title className="text-2xl font-semibold text-gray-900 mb-2">
+              {isApproved ? "Booking Confirmed" : "Booking Request Received"}
+            </AlertDialog.Title>
+            <AlertDialog.Description className="text-gray-600">
+              {isApproved
+                ? "Thank you for your booking. We look forward to seeing you!"
+                : "Thank you. Your booking is waiting for the salon's approval."}
+            </AlertDialog.Description>
           </div>
 
           {/* Booking Details */}
@@ -75,7 +79,7 @@ const AlertSuccessful: React.FC<{
                 <div>
                   <p className="text-sm text-gray-500">Appointment Date</p>
                   <p className="font-medium">
-                    {moment(bookingInfo.selectedDate, "DD/MM/YY").format("dddd, D MMM YYYY")}
+                    {moment(bookingInfo.selectedDate, "DD/MM/YYYY").format("dddd, D MMM YYYY")}
                   </p>
                 </div>
               </div>
@@ -99,10 +103,10 @@ const AlertSuccessful: React.FC<{
                 </div>
                 <button
                   onClick={handleCopyClick}
-                  className="p-2 hover:bg-gray-200 rounded-lg transition-colors"
+                  className="p-3 hover:bg-gray-200 rounded-lg transition-colors"
                   aria-label="Copy booking ID"
                 >
-                  <Copy className="w-4 h-4 text-gray-500" />
+                  <Copy className="w-5 h-5 text-gray-500" />
                 </button>
               </div>
             </div>
@@ -113,15 +117,15 @@ const AlertSuccessful: React.FC<{
                 <div>
                   <p className="text-sm text-gray-500">Status</p>
                   <div className="flex items-center gap-2">
-                    {status === "APPROVED" ? (
+                    {isApproved ? (
                       <>
-                        <Check className="w-4 h-4 text-green-600" />
-                        <span className="font-medium text-green-600">Approved</span>
+                        <Check className="w-4 h-4 text-green-700" />
+                        <span className="font-medium text-green-700">Approved</span>
                       </>
                     ) : (
                       <>
-                        <AlertCircle className="w-4 h-4 text-yellow-600" />
-                        <span className="font-medium text-yellow-600">Pending Approval</span>
+                        <AlertCircle className="w-4 h-4 text-yellow-800" />
+                        <span className="font-medium text-yellow-800">Pending Approval</span>
                       </>
                     )}
                   </div>
