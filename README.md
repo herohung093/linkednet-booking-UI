@@ -24,6 +24,16 @@ The `pages/api` directory is mapped to `/api/*`. Files in this directory are tre
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
+## Tests
+
+```bash
+npm test                          # unit tests
+npx playwright install chromium   # once, before the first browser run
+npm run test:e2e                  # full booking flow on mobile and desktop
+```
+
+The browser tests build the app and use a fake API, so no backend is needed.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

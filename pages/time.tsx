@@ -16,12 +16,13 @@ import { useRouter } from "next/router";
 import useSWR from "swr";
 import moment from "moment";
 import Select from "react-select";
-import { Calendar, Clock, AlertCircle, Users, User, ChevronLeft, ChevronRight, Sun, Moon } from "lucide-react";
+import { Calendar, Clock, AlertCircle, ChevronLeft, ChevronRight, Sun, Moon } from "lucide-react";
 import axios from "@/ulti/axios";
 
 // Components
 import CustomRadioDate from "@/components/CustomDateRadio";
-import CustomHourRadio from "@/components/CustomHourRadio";
+import Error from "@/components/Error";
+import TimeSlotGroup from "@/components/TimeSlotGroup";
 
 // Redux
 import {
@@ -64,7 +65,6 @@ const TimePage: React.FC = () => {
   const urlStoreUuid = router.query;
 
   // State
-  const [scrollPosition, setScrollPosition] = useState(0);  // Tracks horizontal scroll position of date selector
   const scrollRef = React.useRef<HTMLDivElement>(null);     // Reference to scrollable date container
   
   // Date calculations - Generate an array of dates for the next 31 days
@@ -139,7 +139,10 @@ const TimePage: React.FC = () => {
       .then((res) => res.data);
 
   // Fetch store closed dates (holidays, special closures) from API
-  const { data: storeClosedDates } = useSWR("/storeConfig/closedDate/future", fetcher);
+  const { data: storeClosedDates } = useSWR(
+    urlStoreUuid.storeUuid ? "/storeConfig/closedDate/future" : null,
+    fetcher
+  );
 
   // Convert closed dates to a format easier to work with (moment ranges)
   const closedDateRanges = useMemo(() => {
@@ -165,9 +168,11 @@ const TimePage: React.FC = () => {
   const {
     data: availability,
     error,
-    isLoading,
+    mutate: reloadAvailability,
   } = useSWR(
-    `/staff/allStaffAvailability?staffId=${staffId}&date=${selectDay}`,
+    urlStoreUuid.storeUuid
+      ? `/staff/allStaffAvailability?staffId=${staffId}&date=${selectDay}`
+      : null,
     fetcher
   );
 
@@ -258,19 +263,8 @@ const TimePage: React.FC = () => {
 
   // Scroll handlers for date navigation
   const handleScroll = (direction: 'left' | 'right') => {
-    const container = scrollRef.current;
-    if (!container) return;
-
-    const scrollAmount = 200;
-    const newPosition = direction === 'left' 
-      ? scrollPosition - scrollAmount 
-      : scrollPosition + scrollAmount;
-
-    container.scrollTo({
-      left: newPosition,
-      behavior: 'smooth'
-    });
-    setScrollPosition(newPosition);
+    // The container's own scroll-behavior decides whether this is animated
+    scrollRef.current?.scrollBy({ left: direction === 'left' ? -200 : 200 });
   };
 
   // Handler for date selection in the calendar
@@ -365,11 +359,11 @@ const TimePage: React.FC = () => {
           .hours(parseInt(time.split(":")[0]))
           .minutes(parseInt(time.split(":")[1]));
         const currentTimePlus1Hour = moment().add(1, "hour");
-        return selectedDate.getDate() === currentDate.getDate()
+        return selectedDateWithTime.isSame(moment(), "day")
           ? selectedDateWithTime.isSameOrAfter(currentTimePlus1Hour)
           : true;
       });
-  }, [availability, selectedDate, currentDate]);
+  }, [availability, selectedDate]);
 
   // Get day name and store business hours for selected day
   const dayName = selectedDateMoment.format("dddd");
@@ -418,10 +412,14 @@ const TimePage: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
+      <h1 className="sr-only">Select staff and time</h1>
+
       {/* Staff Selection */}
       <div className="mb-8">
-        <h2 className="text-lg font-semibold text-gray-900 mb-3">Select Staff</h2>
+        <h2 id="staff-label" className="text-lg font-semibold text-gray-900 mb-3">Select Staff</h2>
         <Select
+          instanceId="staff"
+          aria-labelledby="staff-label"
           isSearchable={false}
           options={staffList?.map((staff) => ({
             value: staff.id,
@@ -462,11 +460,11 @@ const TimePage: React.FC = () => {
         </div>
 
         {/* Date Slider with Navigation Buttons */}
-        <div className="relative flex items-center justify-center h-[90px]">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => handleScroll('left')}
-            className="absolute left-0 z-10 p-2 bg-white rounded-full shadow-md hover:bg-gray-50 -translate-x-4 top-[33%]"
+            className="shrink-0 p-3 bg-white rounded-full shadow-md hover:bg-gray-50"
             aria-label="Scroll to previous dates"
           >
             <ChevronLeft className="w-5 h-5 text-gray-600" />
@@ -474,10 +472,9 @@ const TimePage: React.FC = () => {
 
           <div 
             ref={scrollRef}
-            className="overflow-x-auto scrollbar-hide pb-4 px-4 flex-1"
-            style={{ scrollBehavior: 'smooth' }}
+            className="overflow-x-auto scroll-smooth scrollbar-hide p-2 flex-1 min-w-0"
           >
-            <div className="flex gap-2 min-w-max">
+            <div role="radiogroup" aria-label="Date" className="flex gap-2 min-w-max">
               {days.map((date, index) => {
                 const isUnavailable = unavailableDates.some(
                   (unavailableDate) => unavailableDate.getTime() === date.getTime()
@@ -485,10 +482,10 @@ const TimePage: React.FC = () => {
                 return (
                   <CustomRadioDate
                     key={index}
-                    index={index}
                     id={index}
                     label={dayLabels[date.getDay()]}
                     date={date.getDate().toString()}
+                    fullDate={moment(date).format("dddd D MMMM YYYY")}
                     selected={selectedIndex === index}
                     onSelect={() => handleSelectedDate(index, date)}
                     unavailable={isUnavailable}
@@ -501,7 +498,7 @@ const TimePage: React.FC = () => {
           <button
             type="button"
             onClick={() => handleScroll('right')}
-            className="absolute right-0 z-10 p-2 bg-white rounded-full shadow-md hover:bg-gray-50 translate-x-4 top-[33%]"
+            className="shrink-0 p-3 bg-white rounded-full shadow-md hover:bg-gray-50"
             aria-label="Scroll to next dates"
           >
             <ChevronRight className="w-5 h-5 text-gray-600" />
@@ -520,7 +517,7 @@ const TimePage: React.FC = () => {
             Please call us at{" "}
             <a
               href={`tel:${storeInfo?.storeInfo?.storePhoneNumber}`}
-              className="text-blue-600 font-medium hover:underline"
+              className="inline-flex items-center min-h-11 text-blue-700 font-medium hover:underline"
             >
               {storeInfo?.storeInfo?.storePhoneNumber}
             </a>
@@ -531,9 +528,14 @@ const TimePage: React.FC = () => {
       {/* Time Slots - Only shown if same-day booking message is not displayed */}
       {!showDenyInDayBookingMessage && (
         <div className="mb-8">
-          {isLoading ? (
+          {error && !availability ? (
+            <Error
+              title="We couldn't load the available times"
+              onRetry={() => reloadAvailability()}
+            />
+          ) : !availability ? (
             // Loading skeleton for time slots
-            <div className="grid grid-cols-4 gap-4">
+            <div role="status" aria-label="Loading available times" className="grid grid-cols-4 gap-4">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((index) => (
                 <div
                   key={index}
@@ -541,116 +543,34 @@ const TimePage: React.FC = () => {
                 />
               ))}
             </div>
-          ) : hourArray?.length === 0 ? (
+          ) : filteredHoursForGroupBooking.length === 0 ? (
             // No availability message
             <div className="text-center p-8 bg-gray-50 rounded-xl">
               <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
               <p className="text-lg font-medium text-gray-900">
                 No available time slots
               </p>
+              <p className="text-gray-600 mt-2">Please try another date.</p>
             </div>
           ) : (
             // Time slots organized by morning and afternoon
             <div className="space-y-6">
-              {/* Morning Section - Times before noon */}
-              <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-3 flex items-center gap-2">
-                  <Sun className="w-4 h-4" />
-                  Morning
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                  {filteredHoursForGroupBooking
-                    .filter(hour => {
-                      const hourNum = parseInt(hour.time.split(':')[0]);
-                      return hourNum < 12;
-                    })
-                    .map((hour, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleSelectedHour(hour)}
-                        disabled={hour.staff.length === 0}
-                        className={`
-                          relative px-4 py-3 rounded-xl text-center transition-all
-                          ${selectHour === hour.time
-                            ? 'bg-black text-white shadow-lg'
-                            : hour.staff.length === 0
-                              ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-50 line-through'
-                              : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
-                          }
-                        `}
-                      >
-                        <span className="text-sm font-medium">
-                          {moment(hour.time, "HH:mm").format("h:mm A")}
-                        </span>
-                        
-                        {/* Staff availability indicator - Shows different icons for group vs individual */}
-                        <div className="absolute -top-2 -right-2">
-                          {hour.staff.length > 0 && (
-                            bookingInfo.isGroupBooking ? (
-                              <div className="flex items-center justify-center w-6 h-6 bg-green-100 rounded-full">
-                                <Users className="w-3 h-3 text-green-600" />
-                              </div>
-                            ) : (
-                              <div className="flex items-center justify-center w-6 h-6 bg-blue-100 rounded-full">
-                                <User className="w-3 h-3 text-blue-600" />
-                              </div>
-                            )
-                          )}
-                        </div>
-                      </button>
-                    ))}
-                </div>
-              </div>
-
-              {/* Afternoon Section - Times noon and after */}
-              <div>
-                <h3 className="text-sm font-medium text-gray-500 mb-3 flex items-center gap-2">
-                  <Moon className="w-4 h-4" />
-                  Afternoon
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                  {filteredHoursForGroupBooking
-                    .filter(hour => {
-                      const hourNum = parseInt(hour.time.split(':')[0]);
-                      return hourNum >= 12;
-                    })
-                    .map((hour, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleSelectedHour(hour)}
-                        disabled={hour.staff.length === 0}
-                        className={`
-                          relative px-4 py-3 rounded-xl text-center transition-all
-                          ${selectHour === hour.time
-                            ? 'bg-black text-white shadow-lg'
-                            : hour.staff.length === 0
-                              ? 'bg-gray-100 text-gray-400 cursor-not-allowed opacity-50 line-through'
-                              : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
-                          }
-                        `}
-                      >
-                        <span className="text-sm font-medium">
-                          {moment(hour.time, "HH:mm").format("h:mm A")}
-                        </span>
-                        
-                        {/* Staff availability indicator with different UI for group vs individual bookings */}
-                        <div className="absolute -top-2 -right-2">
-                          {hour.staff.length > 0 && (
-                            bookingInfo.isGroupBooking ? (
-                              <div className="flex items-center justify-center w-6 h-6 bg-green-100 rounded-full">
-                                <Users className="w-3 h-3 text-green-600" />
-                              </div>
-                            ) : (
-                              <div className="flex items-center justify-center w-6 h-6 bg-blue-100 rounded-full">
-                                <User className="w-3 h-3 text-blue-600" />
-                              </div>
-                            )
-                          )}
-                        </div>
-                      </button>
-                    ))}
-                </div>
-              </div>
+              <TimeSlotGroup
+                title="Morning"
+                icon={<Sun className="w-4 h-4" />}
+                slots={filteredHoursForGroupBooking.filter(({ time }) => parseInt(time) < 12)}
+                selectedTime={selectHour}
+                isGroupBooking={!!bookingInfo.isGroupBooking}
+                onSelect={handleSelectedHour}
+              />
+              <TimeSlotGroup
+                title="Afternoon"
+                icon={<Moon className="w-4 h-4" />}
+                slots={filteredHoursForGroupBooking.filter(({ time }) => parseInt(time) >= 12)}
+                selectedTime={selectHour}
+                isGroupBooking={!!bookingInfo.isGroupBooking}
+                onSelect={handleSelectedHour}
+              />
             </div>
           )}
         </div>

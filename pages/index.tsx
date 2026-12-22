@@ -37,7 +37,7 @@ import axios from "@/ulti/axios";
 export default function Home() {
   // State
   const [error, setError] = useState<unknown | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   
   // Hooks
   const router = useRouter();
@@ -53,8 +53,12 @@ export default function Home() {
     (state: { storeInfo: StoreInfoSlice }) => state.storeInfo.storeInfo
   );
 
-  // Dialog state
-  const [openDialog, setOpenDialog] = useState(bookingInfo.isGroupBooking === null);
+  // Ask who the booking is for until there is an answer. Stores that take one
+  // guest per booking never ask.
+  const openDialog =
+    router.isReady &&
+    bookingInfo.isGroupBooking === null &&
+    storeConfig?.maxGuestsForGroupBooking !== 1;
 
   // Effects
   useEffect(() => {
@@ -94,13 +98,9 @@ export default function Home() {
             dispatch(setIsGroupBooking(false));
             dispatch(setCurrentGuestName("Me"));
           }
-          setOpenDialog(false);
         }
-
-        setIsLoading(false);
       } catch (error: unknown) {
         setError(error);
-        setIsLoading(false);
       }
     };
 
@@ -113,29 +113,23 @@ export default function Home() {
     storeConfig,
     serviceDataInfo,
     dispatch,
-    bookingInfo.guests
+    bookingInfo.guests,
+    attempt,
   ]);
 
-  // Handlers
-  const handleCloseModal = (event: object, reason: string) => {
-    if (reason !== "backdropClick") {
-      setOpenDialog(false);
-    }
+  const handleRetry = () => {
+    setError(null);
+    setAttempt((current) => current + 1);
   };
 
-  const handleBookingTypeSelectionClose = () => {
-    setOpenDialog(false);
-  };
-
-  if (error) return <Error />;
+  if (error) return <Error title="We couldn't load this salon" onRetry={handleRetry} />;
 
   return (
     <Container maxWidth="lg">
       {/* Booking Type Dialog */}
       <Dialog 
         open={openDialog} 
-        onClose={handleCloseModal} 
-        disableEscapeKeyDown
+        aria-labelledby="booking-type-title"
         PaperProps={{
           sx: {
             borderRadius: 3,
@@ -146,7 +140,7 @@ export default function Home() {
         }}
       >
         <DialogContent sx={{ p: 0 }}>
-          <BookingTypeSelection onClose={handleBookingTypeSelectionClose} />
+          <BookingTypeSelection />
         </DialogContent>
       </Dialog>
 
@@ -172,14 +166,14 @@ export default function Home() {
               justifyContent="space-between"
               alignItems="center"
               py={2}
-              px={5}
+              px={{ xs: 1, sm: 5 }}
             >
-              <Link href="/privacy">
+              <Link href="/privacy" className="inline-flex items-center min-h-11">
                 <Typography variant="body2" color="textSecondary">
                   Privacy Policy
                 </Typography>
               </Link>
-              <Link href="/terms-of-service">
+              <Link href="/terms-of-service" className="inline-flex items-center min-h-11">
                 <Typography variant="body2" color="textSecondary">
                   Terms of Service
                 </Typography>
@@ -193,6 +187,7 @@ export default function Home() {
                   href={storeConfig.facebookLink}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center w-11 h-11"
                   aria-label="Visit our Facebook page"
                 >
                   <Facebook sx={{ color: "#1877F2", fontSize: 30 }} />
@@ -203,6 +198,7 @@ export default function Home() {
                   href={storeConfig.instagramLink}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center w-11 h-11"
                   aria-label="Visit our Instagram page"
                 >
                   <Instagram sx={{ color: "#E1306C", fontSize: 30 }} />

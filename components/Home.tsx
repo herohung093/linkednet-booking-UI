@@ -33,7 +33,7 @@ const Home = () => {
     <AlertDialog.Root>
       <AlertDialog.Trigger asChild>
         <button
-          className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+          className="p-3 rounded-full hover:bg-gray-100 transition-colors"
           aria-label="Return to home"
         >
           <HomeIcon className="w-5 h-5 text-gray-600" />
@@ -42,14 +42,14 @@ const Home = () => {
 
       <AlertDialog.Portal>
         <AlertDialog.Overlay 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[1200] 
             data-[state=open]:animate-fadeIn"
         />
         
         <AlertDialog.Content
           className="fixed top-[50%] left-[50%] max-h-[85vh] w-[90vw] max-w-[500px] 
             translate-x-[-50%] translate-y-[-50%] rounded-xl bg-white p-6
-            shadow-xl focus:outline-none z-50 data-[state=open]:animate-contentShow"
+            shadow-xl focus:outline-none z-[1200] data-[state=open]:animate-contentShow"
         >
           <div className="flex flex-col items-center text-center">
             <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4">
@@ -67,7 +67,7 @@ const Home = () => {
 
             <div className="flex gap-3 w-full">
               <AlertDialog.Cancel asChild>
-                <button className="flex-1 px-4 py-2 border border-gray-200 text-gray-700 
+                <button className="flex-1 px-4 py-3 border border-gray-200 text-gray-700 
                   rounded-lg font-medium hover:bg-gray-50 transition-colors">
                   Cancel
                 </button>

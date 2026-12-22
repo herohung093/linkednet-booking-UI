@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Box, Typography, IconButton, CircularProgress, Collapse, Fade } from "@mui/material";
+import { Box, Typography, IconButton, CircularProgress, Collapse, Fade, useMediaQuery, useTheme } from "@mui/material";
 import { ArrowBackIos, ArrowForwardIos, ExpandMore, ExpandLess } from "@mui/icons-material";
 import axios from "@/ulti/axios";
 
@@ -21,7 +21,11 @@ const ResultsGallery: React.FC<ResultsGalleryProps> = ({ storeUuid }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [images, setImages] = useState<{ id: number; url: string; caption: string }[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isExpanded, setIsExpanded] = useState(true);
+  // On small screens the gallery starts closed, so services are visible first
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"), { noSsr: true });
+  const [userExpanded, setUserExpanded] = useState<boolean | null>(null);
+  const isExpanded = userExpanded ?? !isMobile;
   const [hasError, setHasError] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(true);
   const [touchStart, setTouchStart] = useState<number | null>(null);
@@ -92,7 +96,7 @@ const ResultsGallery: React.FC<ResultsGalleryProps> = ({ storeUuid }) => {
   };
 
   const handleToggleExpand = () => {
-    setIsExpanded(!isExpanded);
+    setUserExpanded(!isExpanded);
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -124,12 +128,12 @@ const ResultsGallery: React.FC<ResultsGalleryProps> = ({ storeUuid }) => {
         display="flex" 
         justifyContent="center" 
         alignItems="center" 
-        height="300px"
+        height={{ xs: "60px", md: "300px" }}
         bgcolor="#f8f8f8"
         borderRadius={2}
         mt={3}
       >
-        <CircularProgress />
+        <CircularProgress size={28} aria-label="Loading gallery" />
       </Box>
     );
   }
@@ -173,7 +177,7 @@ const ResultsGallery: React.FC<ResultsGalleryProps> = ({ storeUuid }) => {
           Our Works
         </Typography>
         <IconButton
-          size="small"
+          sx={{ width: 44, height: 44 }}
           aria-label={isExpanded ? "Collapse gallery" : "Expand gallery"}
           aria-expanded={isExpanded}
         >
@@ -224,6 +228,8 @@ const ResultsGallery: React.FC<ResultsGalleryProps> = ({ storeUuid }) => {
             }}
             sx={{
               position: "absolute",
+              width: 44,
+              height: 44,
               left: 16,
               backgroundColor: "rgba(255,255,255,0.7)",
               "&:hover": {
@@ -244,6 +250,8 @@ const ResultsGallery: React.FC<ResultsGalleryProps> = ({ storeUuid }) => {
             }}
             sx={{
               position: "absolute",
+              width: 44,
+              height: 44,
               right: 16,
               backgroundColor: "rgba(255,255,255,0.7)",
               "&:hover": {
@@ -270,7 +278,7 @@ const ResultsGallery: React.FC<ResultsGalleryProps> = ({ storeUuid }) => {
           }}
         >
           <Fade in={imageLoaded} timeout={300}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 'bold', flexShrink: 0 }}>{images[currentIndex].caption}</Typography>
+            <Typography variant="subtitle1" component="p" sx={{ fontWeight: 'bold', flexShrink: 0 }}>{images[currentIndex].caption}</Typography>
           </Fade>
           {/* <Typography variant="body2" color="text.secondary">
             {currentIndex + 1} / {images.length}

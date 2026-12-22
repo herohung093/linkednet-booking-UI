@@ -19,7 +19,10 @@ import {
 } from "@mui/material";
 import LoadingButton from '@mui/lab/LoadingButton';
 import { Phone, User, FileText, Send, ChevronDown, ChevronUp, AlertCircle } from "lucide-react";
+import moment from "moment";
 import axios from "@/ulti/axios";
+import { AU_MOBILE_PATTERN, normalizeAuMobile } from "@/ulti/phone";
+import { clearSavedBooking } from "@/ulti/bookingStorage";
 
 // Components
 import Cart from "@/components/Cart";
@@ -54,6 +57,11 @@ const ConfirmationPage: React.FC = () => {
   // Selectors
   const bookingInfo = useSelector((state: any) => state.cart);
 
+  const totalPrice = bookingInfo.guests.reduce(
+    (sum: number, guest: Guest) => sum + guest.totalPrice,
+    0
+  );
+
   // Effects
   useEffect(() => {
     if (bookingInfo?.guests.length === 0 && urlStoreUuid.storeUuid) {
@@ -84,7 +92,7 @@ const ConfirmationPage: React.FC = () => {
       customer: {
         firstName: formData.firstName,
         lastName: formData.lastName,
-        phone: formData.phone,
+        phone: normalizeAuMobile(formData.phone),
       },
       note: formData.note,
       bookingTime: `${bookingInfo.selectedDate} ${bookingInfo.selectedHour}`,
@@ -104,7 +112,11 @@ const ConfirmationPage: React.FC = () => {
           },
         }
       );
-      setOk(response.status === 201);
+      if (response.status === 201) {
+        setOk(true);
+        // A reload must not offer to submit the same booking again
+        clearSavedBooking(urlStoreUuid.storeUuid as string);
+      }
       setRes(response.data);
       reset(); // Reset form on success
     } catch (error: any) {
@@ -177,12 +189,23 @@ const ConfirmationPage: React.FC = () => {
                   borderColor: 'grey.200'
                 }}
               >
-                <Typography variant="h6" fontWeight="medium">
-                  Booking Summary
-                </Typography>
+                <Box>
+                  <Typography variant="h6" component="h2" fontWeight="medium">
+                    Booking Summary
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {bookingInfo.selectedDate &&
+                      moment(bookingInfo.selectedDate, "DD/MM/YYYY").format("ddd, D MMM YYYY")}
+                    {bookingInfo.selectedHour &&
+                      ` at ${moment(bookingInfo.selectedHour, "HH:mm").format("h:mm A")}`}
+                  </Typography>
+                  <Typography variant="body1" fontWeight="bold">
+                    Total ${totalPrice.toFixed(2)}
+                  </Typography>
+                </Box>
                 <IconButton
                   onClick={() => setIsCartExpanded(!isCartExpanded)}
-                  size="small"
+                  sx={{ width: 44, height: 44 }}
                   aria-label="Toggle booking summary"
                   aria-expanded={isCartExpanded}
                 >
@@ -201,32 +224,6 @@ const ConfirmationPage: React.FC = () => {
                 </Box>
               </Collapse>
 
-              {/* Continue Button */}
-              <Box 
-                sx={{ 
-                  p: 2, 
-                  bgcolor: 'grey.50',
-                  borderTop: '1px solid',
-                  borderColor: 'grey.200',
-                  display: 'flex',
-                  justifyContent: 'center'
-                }}
-              >
-                <Typography 
-                  variant="body2" 
-                  color="primary"
-                  onClick={() => setIsCartExpanded(false)}
-                  sx={{ 
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1
-                  }}
-                >
-                  Continue to Contact Details
-                  <ChevronDown className="w-4 h-4" />
-                </Typography>
-              </Box>
             </Paper>
           </Box>
         )}
@@ -235,10 +232,10 @@ const ConfirmationPage: React.FC = () => {
         <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={4}>
           {/* Form Section */}
           <Box flex={1}>
-            <Paper elevation={0} sx={{ p: 4, borderRadius: 3, border: '1px solid', borderColor: 'grey.200' }}>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 4 }, borderRadius: 3, border: '1px solid', borderColor: 'grey.200' }}>
               <form onSubmit={handleSubmit(onSubmit)}>
                 <Box mb={4}>
-                  <Typography variant="h6" gutterBottom fontWeight="medium">
+                  <Typography variant="h6" component="h2" gutterBottom fontWeight="medium">
                     Contact Information
                   </Typography>
                   
@@ -297,10 +294,9 @@ const ConfirmationPage: React.FC = () => {
                     control={control}
                     rules={{
                       required: "Phone number is required",
-                      pattern: { 
-                        value: /^04[0-9]{8}$/, 
-                        message: "Please enter a valid Australian mobile number" 
-                      }
+                      validate: (value) =>
+                        AU_MOBILE_PATTERN.test(normalizeAuMobile(value)) ||
+                        "Please enter a valid Australian mobile number, e.g. 0412 345 678"
                     }}
                     render={({ field }) => (
                       <TextField
@@ -308,7 +304,7 @@ const ConfirmationPage: React.FC = () => {
                         fullWidth
                         type="tel"
                         label="Mobile Number"
-                        placeholder="04xxxxxxxx"
+                        placeholder="0412 345 678"
                         error={!!errors.phone}
                         helperText={errors.phone?.message}
                         inputProps={{
@@ -319,7 +315,7 @@ const ConfirmationPage: React.FC = () => {
                           startAdornment: <Phone className="w-4 h-4 text-gray-400 mr-2" />,
                         }}
                         onChange={(e) => {
-                          const value = e.target.value.replace(/[^0-9]/g, '');
+                          const value = e.target.value.replace(/[^0-9+()\s-]/g, '');
                           field.onChange(value);
                         }}
                       />
@@ -329,7 +325,7 @@ const ConfirmationPage: React.FC = () => {
 
                 {/* Note Field */}
                 <Box mb={4}>
-                  <Typography variant="h6" gutterBottom fontWeight="medium">
+                  <Typography variant="h6" component="h2" gutterBottom fontWeight="medium">
                     Additional Notes
                   </Typography>
                   <Controller
@@ -373,7 +369,7 @@ const ConfirmationPage: React.FC = () => {
                     '&:hover': {
                       bgcolor: 'grey.900',
                     },
-                    borderRadius: 2,
+                    borderRadius: 3,
                   }}
                 >
                   {isLoading ? 'Creating Booking...' : 'Confirm Booking'}
@@ -402,7 +398,7 @@ const ConfirmationPage: React.FC = () => {
                   overflow: 'auto'
                 }}
               >
-                <Typography variant="h6" gutterBottom fontWeight="medium">
+                <Typography variant="h6" component="h2" gutterBottom fontWeight="medium">
                   Booking Summary
                 </Typography>
                 <Cart />

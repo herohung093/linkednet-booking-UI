@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { MapPin, Phone, Clock, Star, Sparkles } from "lucide-react";
-import moment from "moment";
+import { BusinessStatus, getBusinessStatus } from "@/ulti/businessHours";
 
 const LoadingSkeleton = () => (
   <div className="animate-pulse p-4">
@@ -19,36 +19,11 @@ const LoadingSkeleton = () => (
 );
 
 export const StoreInfo: React.FC<any> = ({ storeConfig }) => {
-  const [businessStatus, setBusinessStatus] = useState<string>("");
+  const [businessStatus, setBusinessStatus] = useState<BusinessStatus | null>(null);
 
   useEffect(() => {
     if (storeConfig?.businessHoursList) {
-      const currentDateTime = moment();
-      const currentDayOfWeek = currentDateTime.format("dddd").toUpperCase();
-      const currentDayBusinessHours = storeConfig.businessHoursList.find(
-        (day: any) => day.dayOfWeek === currentDayOfWeek
-      );
-
-      if (!currentDayBusinessHours) {
-        setBusinessStatus("Currently Closed");
-        return;
-      }
-
-      const { openingTime, closingTime } = currentDayBusinessHours;
-      const openingHour = moment().set({
-        hour: parseInt(openingTime.split(":")[0]),
-        minute: parseInt(openingTime.split(":")[1]),
-      });
-      const closingHour = moment().set({
-        hour: parseInt(closingTime.split(":")[0]),
-        minute: parseInt(closingTime.split(":")[1]),
-      });
-
-      if (currentDateTime.isBetween(openingHour, closingHour)) {
-        setBusinessStatus(`Open until ${moment(closingHour).format("h:mm A")}`);
-      } else {
-        setBusinessStatus(`Opens ${moment(openingHour).format("h:mm A")} tomorrow`);
-      }
+      setBusinessStatus(getBusinessStatus(storeConfig.businessHoursList));
     }
   }, [storeConfig]);
 
@@ -81,15 +56,15 @@ export const StoreInfo: React.FC<any> = ({ storeConfig }) => {
             <Star className="w-3 h-3 text-yellow-500 mr-1 fill-yellow-500" />
             <span className="text-xs font-medium text-yellow-700">4.5</span>
           </div>
-          <div className={`
+          {businessStatus && <div className={`
             inline-flex items-center px-2 py-1 rounded-full gap-1
-            ${businessStatus.includes("Open") 
+            ${businessStatus.isOpen
               ? "bg-green-50 text-green-700" 
               : "bg-red-50 text-red-700"}
           `}>
             <Clock className="w-3 h-3" />
-            <span className="text-xs font-medium">{businessStatus}</span>
-          </div>
+            <span className="text-xs font-medium">{businessStatus.label}</span>
+          </div>}
         </div>
       </div>
 
@@ -99,10 +74,10 @@ export const StoreInfo: React.FC<any> = ({ storeConfig }) => {
           {/* Phone */}
           <a
             href={`tel:${storeConfig.storePhoneNumber}`}
-            className="flex items-center gap-2 p-3 text-gray-700 hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 p-3 min-h-11 text-gray-700 hover:bg-gray-50 transition-colors"
           >
             <Phone className="w-4 h-4 text-gray-400" />
-            <span className="text-xs">{storeConfig.storePhoneNumber}</span>
+            <span className="text-sm">{storeConfig.storePhoneNumber}</span>
           </a>
         </div>
       </div>

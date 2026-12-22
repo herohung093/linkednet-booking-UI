@@ -20,6 +20,7 @@ const StaffPage: React.FC = () => {
   // State
   const [data, setData] = useState<any[]>([]);
   const [error, setError] = useState<any>(null);
+  const [attempt, setAttempt] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const preSelectedStaff = useSelector(getSelectedStaffId);
   const [selectStaff, setSelectStaff] = useState<number | null>(null);
@@ -47,7 +48,7 @@ const StaffPage: React.FC = () => {
     if (urlStoreUuid.storeUuid) {
       fetchData();
     }
-  }, [urlStoreUuid]);
+  }, [urlStoreUuid, attempt]);
 
   useEffect(() => {
     if (bookingInfo?.guests.length === 0 && urlStoreUuid.storeUuid) {
@@ -84,7 +85,10 @@ const StaffPage: React.FC = () => {
   }, [data]);
 
   useEffect(() => {
-    dispatch(setSelectedStaffList(newstaffArray));
+    // Keep a restored list until the current one has loaded
+    if (newstaffArray.length > 0) {
+      dispatch(setSelectedStaffList(newstaffArray));
+    }
     setSelectStaff(preSelectedStaff);
   });
 
@@ -94,7 +98,13 @@ const StaffPage: React.FC = () => {
     dispatch(setSelectedStaffForFirstGuest(staff));
   };
 
-  if (error) return <Error />;
+  const handleRetry = () => {
+    setError(null);
+    setIsLoading(true);
+    setAttempt((current) => current + 1);
+  };
+
+  if (error) return <Error title="We couldn't load the staff list" onRetry={handleRetry} />;
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6">
@@ -126,6 +136,7 @@ const StaffPage: React.FC = () => {
             <button
               key={staff.id}
               onClick={() => handleSelectStaff(staff)}
+              aria-pressed={selectStaff === staff.id}
               className={`
                 relative text-left p-4 rounded-xl transition-all duration-200
                 ${selectStaff === staff.id
@@ -158,11 +169,11 @@ const StaffPage: React.FC = () => {
 
               {/* Staff info */}
               <div>
-                <h3 className={`text-sm font-medium leading-tight mb-0.5
+                <p className={`text-sm font-medium leading-tight mb-0.5
                   ${selectStaff === staff.id ? 'text-white' : 'text-gray-900'}
                 `}>
                   {staff.firstName} {staff.lastName}
-                </h3>
+                </p>
                 <p className={`text-xs
                   ${selectStaff === staff.id ? 'text-gray-200' : 'text-gray-500'}
                 `}>

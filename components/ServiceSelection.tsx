@@ -66,7 +66,7 @@ const ServiceSelection: React.FC<ServiceSelectionProps> = ({
           </div>
           <div>
             <span className="text-sm text-gray-500">Booking for</span>
-            <h3 className="text-lg font-semibold text-gray-900">{currentGuestName}</h3>
+            <p className="text-lg font-semibold text-gray-900">{currentGuestName}</p>
           </div>
         </div>
 
@@ -78,7 +78,7 @@ const ServiceSelection: React.FC<ServiceSelectionProps> = ({
           <div className="min-w-0">
             <div className="flex items-baseline gap-2">
               <span className="text-xs text-gray-500">Booking for</span>
-              <h3 className="text-sm font-medium text-gray-900 truncate">{currentGuestName}</h3>
+              <p className="text-sm font-medium text-gray-900 truncate">{currentGuestName}</p>
             </div>
           </div>
         </div>
@@ -91,8 +91,9 @@ const ServiceSelection: React.FC<ServiceSelectionProps> = ({
             <button
               key={index}
               onClick={() => handleTabChange(index)}
+              aria-pressed={selectedTab === index}
               className={`
-                px-4 py-2 rounded-full whitespace-nowrap transition-all
+                px-4 py-2 min-h-11 rounded-full whitespace-nowrap transition-all
                 ${selectedTab === index 
                   ? "bg-black text-white" 
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"}
